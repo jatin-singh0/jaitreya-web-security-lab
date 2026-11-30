@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Orders – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow">
+  <h1>My orders</h1>
+  {% if orders %}
+  <table class="data-table">
+    <thead><tr><th>Order</th><th>Placed</th><th>Status</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td>{{ o.order_code }}</td><td>{{ o.created_at[:10] }}</td>
+        <td><span class="status status-{{ o.status|lower }}">{{ o.status }}</span></td>
+        <td>{{ o.total|inr }}</td>
+        <td><a href="{{ url_for('orders.detail', order_id=o.id) }}">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><h2>No orders yet</h2><p>Place your first order from the cart.</p>
+    <a class="btn btn-primary" href="{{ url_for('shop.products') }}">Browse products</a></div>
+  {% endif %}
+</div>
+{% endblock %}

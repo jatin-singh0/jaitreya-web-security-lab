@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page not found – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow">
+  <div class="empty">
+    <h1>Page not found</h1>
+    <p>The page you opened does not exist.</p>
+    <a class="btn btn-primary" href="{{ url_for('shop.index') }}">Back to home</a>
+  </div>
+</div>
+{% endblock %}

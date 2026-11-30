@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}About – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow">
+  <h1>About Jaitreya</h1>
+  <p>Jaitreya is an online marketplace created by <strong>{{ author.name }}</strong>, built to make everyday shopping simple, secure and affordable. Browse a small, curated catalogue of products across electronics, mobiles, fashion, home &amp; kitchen, books, sports and more, all in one place.</p>
+  <p>We work with trusted sellers, offer transparent pricing with regular deals and discounts, and keep your account and order information protected. Whether you are looking for the latest gadget or a daily essential, Jaitreya brings it to your doorstep quickly and reliably.</p>
+  <p>Our promise is simple: genuine products, fair prices and friendly support. If you ever need help, our team is just a message away on the <a href="{{ url_for('shop.contact') }}">Contact</a> page.</p>
+</div>
+{% endblock %}

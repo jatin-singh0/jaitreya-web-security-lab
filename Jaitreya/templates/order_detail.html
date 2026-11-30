@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_code }} – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow">
+  <h1>Order {{ order.order_code }}</h1>
+  {% if viewing_other %}
+  <p class="flash error">You are viewing an order placed by another account ({{ owner.username }}).</p>
+  {% endif %}
+  <p class="muted">Placed {{ order.created_at[:10] }} · Status: <span class="status status-{{ order.status|lower }}">{{ order.status }}</span></p>
+  <p>Delivery address: {{ order.address }}</p>
+  <ul class="cart-lines">
+    {% for it in items %}
+    <li>
+      <img src="{{ product_thumb(it.product_id, it.category_slug) }}" alt="">
+      <span class="cl-name">{{ it.name }}<small>{{ it.quantity }} × {{ it.unit_price|inr }}</small></span>
+      <strong>{{ (it.quantity * it.unit_price)|inr }}</strong>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="cart-total">Total <strong>{{ order.total|inr }}</strong></p>
+  <a class="btn btn-ghost-dark" href="{{ url_for('orders.history') }}">Back to my orders</a>
+</div>
+{% endblock %}

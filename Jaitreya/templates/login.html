@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Login – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow auth-page">
+  <h1>Login</h1>
+  <form class="auth-form" method="post" action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <label>Username or email<input type="text" name="username" required autofocus autocomplete="username"></label>
+    <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+    <label class="check"><input type="checkbox" name="remember"> Remember me</label>
+    <button type="submit" class="btn btn-primary btn-block">Login</button>
+  </form>
+  <p class="auth-switch">New to Jaitreya? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  <p class="auth-switch"><a href="{{ url_for('shop.contact') }}">Forgot password?</a></p>
+
+  {% if demo %}
+  <div class="demo-result">
+    <p><strong>Result for “{{ demo.username }}”</strong> (mode: {{ demo.mode }})</p>
+    {% if demo.result %}<p class="ok">Matched a lab account — role: {{ demo.result.role }}.</p>
+    {% else %}<p class="no">No matching lab account.</p>{% endif %}
+    <p class="muted">Query executed this attempt:</p>
+    <pre>{{ demo.query }}</pre>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

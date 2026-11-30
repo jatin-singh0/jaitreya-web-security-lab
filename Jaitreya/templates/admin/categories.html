@@ -1,0 +1,16 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'categories' %}
+{% block title %}Manage Categories – Jaitreya{% endblock %}
+{% block admin_content %}
+<h1>Categories</h1>
+<table class="data-table">
+  <thead><tr><th>Name</th><th>Slug</th><th>Products</th></tr></thead>
+  <tbody>{% for c in items %}<tr><td>{{ c.name }}</td><td>{{ c.slug }}</td><td>{{ c.product_count }}</td></tr>{% endfor %}</tbody>
+</table>
+<h2>Add category</h2>
+<form class="auth-form inline-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name<input type="text" name="name" required></label>
+  <button type="submit" class="btn btn-primary">Add</button>
+</form>
+{% endblock %}

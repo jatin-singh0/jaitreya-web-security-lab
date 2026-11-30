@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page admin-page">
+  <nav class="admin-nav" aria-label="Admin">
+    <a href="{{ url_for('admin.dashboard') }}" {% if active=='dashboard' %}class="active"{% endif %}>Dashboard</a>
+    <a href="{{ url_for('admin.products') }}" {% if active=='products' %}class="active"{% endif %}>Products</a>
+    <a href="{{ url_for('admin.categories') }}" {% if active=='categories' %}class="active"{% endif %}>Categories</a>
+    <a href="{{ url_for('admin.orders') }}" {% if active=='orders' %}class="active"{% endif %}>Orders</a>
+    <a href="{{ url_for('admin.users') }}" {% if active=='users' %}class="active"{% endif %}>Users</a>
+  </nav>
+  {% block admin_content %}{% endblock %}
+</div>
+{% endblock %}

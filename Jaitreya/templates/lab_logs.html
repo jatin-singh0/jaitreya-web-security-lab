@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Lab activity log – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page sandbox-page">
+  <h1>Lab activity log</h1>
+  <p class="muted">Hidden page (vulnerable demo mode only). Every vulnerability demo that was triggered is recorded in
+    <code>lab_test_logs</code> &mdash; category, route, mode and outcome only; never passwords or personal data.</p>
+
+  <div class="stat-grid">
+    <div class="stat-card"><span>{{ total }}</span><small>logged events</small></div>
+    <div class="stat-card"><span>{{ summary|map(attribute='category')|unique|list|length }}</span><small>demo categories hit</small></div>
+  </div>
+
+  <h2>Summary</h2>
+  <div class="sb-scroll">
+  <table class="sb-table">
+    <thead><tr><th>Category</th><th>Outcome</th><th>Count</th></tr></thead>
+    <tbody>
+    {% for r in summary %}<tr><td>{{ r.category }}</td><td>{{ r.outcome }}</td><td>{{ r.n }}</td></tr>
+    {% else %}<tr><td colspan="3">No events yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Latest 100 events</h2>
+  <div class="sb-scroll">
+  <table class="sb-table">
+    <thead><tr><th>#</th><th>Category</th><th>Route</th><th>Mode</th><th>Outcome</th><th>Time</th></tr></thead>
+    <tbody>
+    {% for r in recent %}<tr><td>{{ r.id }}</td><td>{{ r.category }}</td><td>{{ r.route }}</td><td>{{ r.mode }}</td><td>{{ r.outcome }}</td><td>{{ r.created_at }}</td></tr>
+    {% else %}<tr><td colspan="6">No events yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

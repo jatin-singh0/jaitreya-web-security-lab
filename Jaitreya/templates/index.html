@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_card.html" import product_card with context %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Everyday things, priced the way they should be.</h1>
+      <p>Phones, fashion, kitchen gear and books, with discounts of up to {{ max_off }}% on this week’s picks.</p>
+      <div class="hero-cta">
+        <a class="btn btn-light" href="{{ url_for('shop.products') }}">Explore Products</a>
+        <a class="btn btn-ghost" href="{{ url_for('shop.products', section='deals') }}">See today’s deals</a>
+      </div>
+    </div>
+    <div class="hero-offers" aria-label="Featured offers">
+      {% for o in offers %}
+      <a class="offer" href="{{ url_for('shop.products', category=o.category_slug) }}" style="--i: {{ loop.index0 }}">
+        <img src="{{ url_for('static', filename='images/categories/' ~ o.category_slug ~ '.svg') }}" alt="" width="44" height="44">
+        <span class="offer-text">
+          <span class="offer-name">{{ o.name }}</span>
+          <span class="offer-price">{{ o.price|discount(o.discount_percent)|inr }} <s>{{ o.price|inr }}</s></span>
+        </span>
+        <span class="offer-off">{{ o.discount_percent }}% off</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap block" id="categories">
+  <h2>Shop by category</h2>
+  <ul class="cat-grid">
+    {% for c in nav_categories %}
+    <li>
+      <a href="{{ url_for('shop.products', category=c.slug) }}">
+        <span class="cat-icon"><img src="{{ url_for('static', filename='images/categories/' ~ c.slug ~ '.svg') }}" alt="" width="34" height="34"></span>
+        <span>{{ c.name }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% for key, title, items in sections %}
+<section class="wrap block">
+  <div class="block-head">
+    <h2>{{ title }}</h2>
+    <a href="{{ url_for('shop.products', section=key) }}">View all</a>
+  </div>
+  <div class="grid">{% for p in items %}{{ product_card(p) }}{% endfor %}</div>
+</section>
+{% endfor %}
+{% endblock %}

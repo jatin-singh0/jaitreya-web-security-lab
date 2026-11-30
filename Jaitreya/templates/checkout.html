@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Checkout – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow">
+  <h1>Checkout</h1>
+  <section class="order-summary">
+    <h2>Order summary</h2>
+    <ul class="cart-lines">
+      {% for l in lines %}
+      <li><span class="cl-name">{{ l.p.name }}<small>{{ l.qty }} × {{ l.unit|inr }}</small></span><strong>{{ l.sub|inr }}</strong></li>
+      {% endfor %}
+    </ul>
+    <p class="cart-total">Total <strong>{{ total|inr }}</strong></p>
+  </section>
+  <form class="auth-form" method="post" action="{{ url_for('orders.checkout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Delivery address</h2>
+    <label>Full name<input type="text" name="full_name" required value="{{ form.get('full_name','') }}"></label>
+    <label>Phone<input type="tel" name="phone" required value="{{ form.get('phone','') }}"></label>
+    <label>Address line<input type="text" name="address_line" required value="{{ form.get('address_line','') }}"></label>
+    <div class="form-row">
+      <label>City<input type="text" name="city" required value="{{ form.get('city','') }}"></label>
+      <label>State<input type="text" name="state" required value="{{ form.get('state','') }}"></label>
+      <label>Pincode<input type="text" name="pincode" required value="{{ form.get('pincode','') }}"></label>
+    </div>
+    <p class="muted">Payment method: Cash on Delivery. Pay when your order arrives.</p>
+    <button type="submit" class="btn btn-primary btn-block">Place order ({{ total|inr }})</button>
+  </form>
+</div>
+{% endblock %}

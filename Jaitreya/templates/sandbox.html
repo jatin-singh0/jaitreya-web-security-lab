@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Sandbox changes – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page sandbox-page">
+  <h1>Sandbox changes</h1>
+  <p class="muted">Vulnerable demo mode works on a disposable clone of the shop database. Below is a live comparison of the
+    real database and the sandbox (sandbox created {{ created }}).</p>
+
+  {% if sandbox_auth %}
+  <div class="sb-proof">
+    <p><strong>{{ 'Authentication bypass via SQL injection' if sandbox_auth.injected else 'Lab login (valid credentials)' }}</strong>
+       &rarr; session as <b>{{ sandbox_auth.as_user }}</b> ({{ sandbox_auth.role }}), typed username: <code>{{ sandbox_auth.typed }}</code></p>
+    <pre class="mono">{{ sandbox_auth.query }}</pre>
+  </div>
+  {% endif %}
+
+  <div class="stat-grid">
+    <div class="stat-card"><span>{{ totals.added }}</span><small>rows added</small></div>
+    <div class="stat-card"><span>{{ totals.modified }}</span><small>rows modified</small></div>
+    <div class="stat-card"><span>{{ totals.removed }}</span><small>rows removed</small></div>
+    <div class="stat-card"><span class="{{ 'sb-ok' if real_untouched else 'sb-bad' }}">{{ 'Intact' if real_untouched else 'CHANGED' }}</span><small>real database</small></div>
+  </div>
+
+  <div class="sb-proof">
+    <p><strong>Real database</strong> <code>{{ real_db }}</code> — opened read-only, never written in this mode.</p>
+    <p class="mono">SHA-256 at start: {{ real_hash }}<br>SHA-256 now&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ real_hash_now }}</p>
+    <p><strong>Sandbox</strong> <code>{{ sandbox_db }}</code> — all changes land here.</p>
+  </div>
+
+  <h2>Table-by-table</h2>
+  <div class="sb-scroll">
+  <table class="sb-table">
+    <thead><tr><th>Table</th><th>Real rows</th><th>Sandbox rows</th><th>Added</th><th>Modified</th><th>Removed</th></tr></thead>
+    <tbody>
+    {% for t in tables %}
+      <tr class="{{ 'sb-changed' if (t.added or t.modified or t.removed) else '' }}">
+        <td>{{ t.table }}</td><td>{{ t.real_count }}</td><td>{{ t.sandbox_count }}</td>
+        <td>{{ t.added }}</td><td>{{ t.modified }}</td><td>{{ t.removed }}</td>
+      </tr>
+      {% for kind, rid, text in t.samples %}
+      <tr class="sb-sample sb-{{ kind }}"><td colspan="6"><b>{{ kind }}</b> · row {{ rid }} — {{ text }}</td></tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <form method="post" action="{{ url_for('sandbox.reset_route') }}" class="sb-reset">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-primary">Reset sandbox to a fresh copy</button>
+  </form>
+</div>
+{% endblock %}

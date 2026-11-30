@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My Account – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow">
+  <h1>My account</h1>
+  <div class="account-grid">
+    <div class="account-card">
+      <h2>Profile</h2>
+      <form class="auth-form" method="post" action="{{ url_for('auth.update_profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Full name<input type="text" name="full_name" required value="{{ user.full_name }}"></label>
+        <label>Email<input type="email" name="email" required value="{{ user.email }}"></label>
+        <p class="muted">Username: {{ user.username }} · Role: {{ user.role }}</p>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+      </form>
+    </div>
+    <div class="account-card">
+      <h2>Quick links</h2>
+      <ul class="account-links">
+        <li><a href="{{ url_for('orders.history') }}">My orders ({{ order_count }})</a></li>
+        <li><a href="{{ url_for('cart.wishlist') }}">My wishlist ({{ wishlist_count }})</a></li>
+        <li><a href="{{ url_for('cart.view') }}">My cart</a></li>
+        {% if user.role == 'admin' %}<li><a href="{{ url_for('admin.dashboard') }}">Admin dashboard</a></li>{% endif %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

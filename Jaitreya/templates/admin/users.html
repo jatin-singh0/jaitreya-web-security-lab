@@ -1,0 +1,12 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'users' %}
+{% block title %}Users – Jaitreya{% endblock %}
+{% block admin_content %}
+<h1>Registered users</h1>
+<table class="data-table">
+  <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+  <tbody>
+    {% for u in items %}<tr><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.created_at[:10] }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

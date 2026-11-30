@@ -1,0 +1,15 @@
+# Core web framework
+Flask>=3.0
+Werkzeug>=3.0
+
+# Password hashing (generate_password_hash / check_password_hash) and the
+# image-upload filename sanitizer (secure_filename) both come from Werkzeug,
+# which Flask already depends on -- nothing else is required for auth.
+#
+# CSRF protection in this project is implemented directly in csrf.py
+# (a per-session token via `secrets`, no extra dependency) rather than with
+# Flask-WTF, so the project stays runnable with nothing beyond Flask itself.
+
+# Test runner (the test suite also runs fine with the standard library's
+# own `unittest`: `python -m unittest discover -s tests -v`)
+pytest>=8.0

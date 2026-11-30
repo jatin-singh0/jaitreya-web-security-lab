@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create account – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow auth-page">
+  <h1>Create your account</h1>
+  <form class="auth-form" method="post" action="{{ url_for('auth.register') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name<input type="text" name="full_name" required value="{{ form.get('full_name','') }}"></label>
+    <label>Email<input type="email" name="email" required value="{{ form.get('email','') }}"></label>
+    <label>Username<input type="text" name="username" required minlength="3" maxlength="30" value="{{ form.get('username','') }}"></label>
+    <label>Password<input type="password" name="password" required minlength="8"></label>
+    <label>Confirm password<input type="password" name="confirm" required minlength="8"></label>
+    <button type="submit" class="btn btn-primary btn-block">Create account</button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+</div>
+{% endblock %}

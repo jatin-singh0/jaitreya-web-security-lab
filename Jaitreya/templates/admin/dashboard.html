@@ -1,0 +1,30 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'dashboard' %}
+{% block title %}Admin Dashboard – Jaitreya{% endblock %}
+{% block admin_content %}
+<h1>Admin dashboard</h1>
+<div class="stat-grid">
+  <div class="stat-card"><span>{{ stats.products }}</span><small>Products</small></div>
+  <div class="stat-card"><span>{{ stats.users }}</span><small>Registered users</small></div>
+  <div class="stat-card"><span>{{ stats.orders }}</span><small>Orders</small></div>
+  <div class="stat-card"><span>{{ stats.revenue|inr }}</span><small>Revenue</small></div>
+</div>
+<div class="admin-grid">
+  <section>
+    <h2>Low stock</h2>
+    {% if low_stock %}
+    <table class="data-table"><thead><tr><th>Product</th><th>Stock</th></tr></thead><tbody>
+      {% for p in low_stock %}<tr><td><a href="{{ url_for('admin.product_edit', product_id=p.id) }}">{{ p.name }}</a></td><td>{{ p.stock }}</td></tr>{% endfor %}
+    </tbody></table>
+    {% else %}<p class="muted">Nothing low on stock.</p>{% endif %}
+  </section>
+  <section>
+    <h2>Recent orders</h2>
+    {% if recent_orders %}
+    <table class="data-table"><thead><tr><th>Order</th><th>User</th><th>Status</th><th>Total</th></tr></thead><tbody>
+      {% for o in recent_orders %}<tr><td>{{ o.order_code }}</td><td>{{ o.username }}</td><td>{{ o.status }}</td><td>{{ o.total|inr }}</td></tr>{% endfor %}
+    </tbody></table>
+    {% else %}<p class="muted">No orders yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

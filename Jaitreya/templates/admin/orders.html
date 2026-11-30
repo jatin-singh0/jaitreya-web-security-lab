@@ -1,0 +1,25 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'orders' %}
+{% block title %}Orders – Jaitreya{% endblock %}
+{% block admin_content %}
+<h1>Orders</h1>
+<table class="data-table">
+  <thead><tr><th>Order</th><th>User</th><th>Total</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for o in items %}
+    <tr>
+      <td>{{ o.order_code }}</td><td>{{ o.username }}</td><td>{{ o.total|inr }}</td>
+      <td><span class="status status-{{ o.status|lower }}">{{ o.status }}</span></td>
+      <td>
+        <form method="post" action="{{ url_for('admin.order_status', order_id=o.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="status" data-autosubmit>
+            {% for s in statuses %}<option value="{{ s }}" {% if s == o.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

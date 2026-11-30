@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this project in teaching, research or your own work, please cite it as below."
+title: "Jaitreya - an educational web-security lab (SQL Injection, XSS, IDOR, CSRF)"
+type: software
+authors:
+  - family-names: "Singh Kushwaha"
+    given-names: "Jatin"
+    # Full name: Jatin Singh Kushwaha
+license: MIT
+date-released: "2026-11-30"
+keywords:
+  - cybersecurity
+  - sql-injection
+  - xss
+  - idor
+  - csrf
+  - flask
+  - educational
+  - vulnerable-web-app
+# repository-code: "https://github.com/<your-username>/Jaitreya"   # add after you publish

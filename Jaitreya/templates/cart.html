@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Your Cart – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow">
+  <h1>Your cart</h1>
+  {% if lines %}
+  <ul class="cart-lines editable">
+    {% for l in lines %}
+    <li>
+      <img src="{{ product_thumb(l.p.id, l.p.category_slug) }}" alt="">
+      <span class="cl-name">{{ l.p.name }}<small>{{ l.unit|inr }} each</small></span>
+      <form method="post" action="{{ url_for('cart.update') }}" class="qty-form">
+        <input type="hidden" name="product_id" value="{{ l.p.id }}">
+        <select name="quantity" data-autosubmit>
+          {% for n in range(1, (l.p.stock if l.p.stock < 10 else 10) + 1) %}
+          <option value="{{ n }}" {% if n == l.qty %}selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <strong>{{ l.sub|inr }}</strong>
+      <form method="post" action="{{ url_for('cart.remove') }}">
+        <input type="hidden" name="product_id" value="{{ l.p.id }}">
+        <button type="submit" class="btn-text" aria-label="Remove {{ l.p.name }}">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="cart-total">Total <strong>{{ total|inr }}</strong></p>
+  <div class="cart-actions">
+    <a class="btn btn-ghost-dark" href="{{ url_for('shop.products') }}">Continue shopping</a>
+    {% if current_username %}
+    <a class="btn btn-primary" href="{{ url_for('orders.checkout') }}">Proceed to checkout</a>
+    {% else %}
+    <a class="btn btn-primary" href="{{ url_for('auth.login', next=url_for('orders.checkout')) }}">Login to checkout</a>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <h2>Your cart is empty</h2>
+    <p>Add something you like and it will show up here.</p>
+    <a class="btn btn-primary" href="{{ url_for('shop.products') }}">Browse products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

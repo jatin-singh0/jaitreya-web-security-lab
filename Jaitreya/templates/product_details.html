@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_card.html" import product_card with context %}
+{% block title %}{{ p.name }} – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('shop.index') }}">Home</a> <span>/</span>
+    <a href="{{ url_for('shop.products', category=p.category_slug) }}">{{ p.category_name }}</a> <span>/</span>
+    <span aria-current="page">{{ p.name }}</span>
+  </nav>
+
+  <article class="detail">
+    <div class="gallery" data-gallery>
+      <div class="gallery-main"><img id="gallery-main" src="{{ images[0] }}" alt="{{ p.name }}"></div>
+      {% if images|length > 1 %}
+      <ul class="thumbs">
+        {% for src in images %}<li><button type="button" data-gallery-thumb="{{ src }}" aria-label="Show image {{ loop.index }}"><img src="{{ src }}" alt=""></button></li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    <div class="info">
+      <p class="card-cat"><a href="{{ url_for('shop.products', category=p.category_slug) }}">{{ p.category_name }}</a></p>
+      <h1>{{ p.name }}</h1>
+      <p class="meta-row">
+        <span class="rating">{{ '%.1f'|format(p.rating) }} ★</span>
+        <span class="muted">{{ reviews|length }} review{{ '' if reviews|length == 1 else 's' }}</span>
+      </p>
+      <p class="price-row big">
+        <strong>{{ p.final_price|inr }}</strong>
+        {% if p.discount_percent %}<s>{{ p.price|inr }}</s><span class="off">{{ p.discount_percent }}% off</span>{% endif %}
+      </p>
+      {% if p.discount_percent %}<p class="savings">You save {{ (p.price - p.final_price)|inr }}</p>{% endif %}
+      <p class="availability">
+        {% if p.stock == 0 %}<span class="stock out">Out of stock</span>
+        {% elif p.stock <= 10 %}<span class="stock low">Only {{ p.stock }} left</span>
+        {% else %}<span class="stock ok">In stock</span>{% endif %}
+      </p>
+      <p class="desc">{{ p.description }}</p>
+
+      {% if lab_sourced %}
+      <p class="muted small-note">Shopping actions are unavailable in this catalog view.</p>
+      {% else %}
+      <form class="buy" method="post" action="{{ url_for('cart.add') }}" data-add-to-cart>
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <input type="hidden" name="next" value="{{ url_for('shop.product_detail', product_id=p.id) }}">
+        <label>Quantity
+          <select name="quantity" {% if p.stock == 0 %}disabled{% endif %}>
+            {% for n in range(1, max_qty + 1) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary" {% if p.stock == 0 %}disabled{% endif %}>{{ 'Out of stock' if p.stock == 0 else 'Add to Cart' }}</button>
+      </form>
+      {% if current_username %}
+      <form class="wish-form" method="post" action="{{ url_for('cart.wishlist_add') }}">
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <input type="hidden" name="next" value="{{ url_for('shop.product_detail', product_id=p.id) }}">
+        <button type="submit" class="btn-text">♡ Add to Wishlist</button>
+      </form>
+      {% endif %}
+      {% endif %}
+    </div>
+  </article>
+
+  {% if not lab_sourced %}
+  <section class="reviews" aria-labelledby="reviews-h">
+    <h2 id="reviews-h">Customer reviews</h2>
+    {% if reviews %}
+    <ul>
+      {% for r in reviews %}
+      <li>
+        <p class="meta-row"><span class="rating">{{ r.rating }} ★</span> <strong>{{ r.full_name }}</strong> <span class="muted">{{ r.created_at[:10] }}</span></p>
+        <p>{{ r.comment_markup|safe }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No reviews yet for this product.</p>
+    {% endif %}
+
+    {% if current_username %}
+    <form class="auth-form review-form" method="post" action="{{ url_for('shop.submit_review', product_id=p.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h3>Write a review</h3>
+      <label>Rating
+        <select name="rating" required>
+          <option value="">Choose a rating</option>
+          {% for n in range(5, 0, -1) %}<option value="{{ n }}">{{ n }} star{{ '' if n == 1 else 's' }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Your review<textarea name="comment" rows="3" maxlength="500" required></textarea></label>
+      <button type="submit" class="btn btn-primary">Submit review</button>
+    </form>
+    {% else %}
+    <p class="muted"><a href="{{ url_for('auth.login') }}">Log in</a> to write a review.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if related %}
+  <section class="block related">
+    <h2>More in {{ p.category_name }}</h2>
+    <div class="grid">{% for rp in related %}{{ product_card(rp, lab_sourced) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% macro product_card(p, lab_sourced=False) %}
+<article class="card">
+  <a class="card-img" href="{{ url_for('shop.product_detail', product_id=p.id) }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ product_thumb(p.id, p.category_slug) }}" alt="{{ p.name }}" loading="lazy">
+    {% if p.discount_percent >= 40 %}<span class="ribbon">Big saving</span>{% endif %}
+  </a>
+  <div class="card-body">
+    <p class="card-cat">{{ p.category_name }}</p>
+    <h3 class="card-title"><a href="{{ url_for('shop.product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
+    <p class="meta-row">
+      <span class="rating" title="Rated {{ '%.1f'|format(p.rating) }} out of 5">{{ '%.1f'|format(p.rating) }} ★</span>
+      {% if p.stock == 0 %}<span class="stock out">Out of stock</span>
+      {% elif p.stock <= 10 %}<span class="stock low">Only {{ p.stock }} left</span>
+      {% else %}<span class="stock ok">In stock</span>{% endif %}
+    </p>
+    <p class="price-row">
+      <strong>{{ p.final_price|inr }}</strong>
+      {% if p.discount_percent %}<s>{{ p.price|inr }}</s><span class="off">{{ p.discount_percent }}% off</span>{% endif %}
+    </p>
+    {% if lab_sourced %}
+      <p class="muted small-note">Shopping actions are unavailable in this catalog view.</p>
+    {% else %}
+      <form class="add-form" method="post" action="{{ url_for('cart.add') }}" data-add-to-cart>
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <input type="hidden" name="next" value="{{ request.full_path if request.full_path != '/?' else '/' }}">
+        <button type="submit" class="btn btn-primary btn-block" {% if p.stock == 0 %}disabled{% endif %}>
+          {{ 'Out of stock' if p.stock == 0 else 'Add to Cart' }}
+        </button>
+      </form>
+      {% if current_username %}
+      <form class="wish-form" method="post" action="{{ url_for('cart.wishlist_add') }}">
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <input type="hidden" name="next" value="{{ request.full_path if request.full_path != '/?' else '/' }}">
+        <button type="submit" class="btn-text">♡ Wishlist</button>
+      </form>
+      {% endif %}
+    {% endif %}
+    <a class="details-link" href="{{ url_for('shop.product_detail', product_id=p.id) }}">View details</a>
+  </div>
+</article>
+{% endmacro %}

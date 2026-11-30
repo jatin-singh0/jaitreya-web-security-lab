@@ -1,0 +1,52 @@
+{% extends "admin/_layout.html" %}
+{% set active = 'products' %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Product – Jaitreya{% endblock %}
+{% block admin_content %}
+<h1>{{ 'Edit product' if mode == 'edit' else 'Add product' }}</h1>
+<form class="auth-form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name<input type="text" name="name" required value="{{ product.name if product.name is defined else product.get('name','') }}"></label>
+  <label>Description<textarea name="description" rows="3">{{ product.description if product.description is defined else product.get('description','') }}</textarea></label>
+  <div class="form-row">
+    <label>Category
+      <select name="category_id" required>
+        {% for c in categories %}
+        <option value="{{ c.id }}" {% if (product.category_id if product.category_id is defined else product.get('category_id')|int(0))|int == c.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Section
+      <select name="section">
+        {% for key, label in {'trending':'Trending','bestseller':'Best Seller','deals':"Today's Deal",'recommended':'Recommended','new':'New Arrival'}.items() %}
+        <option value="{{ key }}" {% if (product.section if product.section is defined else product.get('section','')) == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="form-row">
+    <label>Price (₹)<input type="number" name="price" min="1" step="1" required value="{{ product.price if product.price is defined else product.get('price','') }}"></label>
+    <label>Discount %<input type="number" name="discount_percent" min="0" max="90" value="{{ product.discount_percent if product.discount_percent is defined else product.get('discount_percent',0) }}"></label>
+    <label>Stock<input type="number" name="stock" min="0" required value="{{ product.stock if product.stock is defined else product.get('stock','') }}"></label>
+    <label>Rating<input type="number" name="rating" min="0" max="5" step="0.1" value="{{ product.rating if product.rating is defined else product.get('rating',4.0) }}"></label>
+  </div>
+  {% if mode == 'edit' and images %}
+  <div class="field">
+    <span class="field-label">Current images</span>
+    <ul class="image-manager">
+      {% for img in images %}
+      <li>
+        <img src="{{ img.url }}" alt="">
+        <form method="post" action="{{ url_for('admin.product_image_delete', product_id=product_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="filename" value="{{ img.filename }}">
+          <button type="submit" class="btn-text btn-danger-text" onclick="return confirm('Remove this image?')">Delete</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <label>{{ 'Add another image' if (mode == 'edit' and images) else 'Product image (optional)' }} &mdash; use 16:9 photos for the best fit<input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,.svg"></label>
+  <button type="submit" class="btn btn-primary">{{ 'Save changes' if mode == 'edit' else 'Add product' }}</button>
+</form>
+{% endblock %}

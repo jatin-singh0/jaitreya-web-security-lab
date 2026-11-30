@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_card.html" import product_card with context %}
+{% block title %}{% if q %}Results for “{{ q }}”{% elif active_category %}{{ active_category.name }}{% elif section_title %}{{ section_title }}{% else %}All Products{% endif %} – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap listing">
+  <aside class="sidebar" aria-label="Browse categories">
+    <p class="side-title">Categories</p>
+    <ul>
+      <li><a href="{{ all_url }}" {% if not active_category and not unknown_category %}class="active" aria-current="page"{% endif %}>All categories {% if not lab_sourced %}<span class="n">{{ counts.values()|sum }}</span>{% endif %}</a></li>
+      {% for c in categories %}
+      <li><a href="{{ category_url(c.slug) }}" {% if active_category and active_category.id == c.id %}class="active" aria-current="page"{% endif %}>{{ c.name }} {% if not lab_sourced %}<span class="n">{{ counts.get(c.slug, 0) }}</span>{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <section class="results">
+    <h1 class="results-title">
+      {% if q %}Results for “{{ q_markup|safe }}”{% elif unknown_category %}Category not found
+      {% elif active_category %}{{ active_category.name }}{% elif section_title %}{{ section_title }}{% else %}All products{% endif %}
+      {% if active_category and q %}<span class="in-cat">in {{ active_category.name }}</span>{% endif %}
+    </h1>
+
+    {% if not lab_sourced %}
+    <form class="toolbar" method="get" action="{{ url_for('shop.products') }}">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      {% if section %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
+      <label>Sort by
+        <select name="sort" data-autosubmit>
+          {% for key, (label, _) in sorts.items() %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Min price (₹)<input type="number" name="min_price" min="0" step="1" inputmode="numeric" value="{{ '' if min_price is none else min_price }}"></label>
+      <label>Max price (₹)<input type="number" name="max_price" min="0" step="1" inputmode="numeric" value="{{ '' if max_price is none else max_price }}"></label>
+      <label class="check"><input type="checkbox" name="instock" value="1" {% if in_stock %}checked{% endif %} data-autosubmit> In stock only</label>
+      <button class="btn btn-primary" type="submit">Apply</button>
+      {% if filters_active %}<a class="clear" href="{{ clear_url }}">Clear filters</a>{% endif %}
+    </form>
+    {% endif %}
+
+    {% if items %}
+      {% if not lab_sourced %}<p class="count">Showing {{ first }}–{{ last }} of {{ total }} product{{ '' if total == 1 else 's' }}</p>
+      {% else %}<p class="count">{{ total }} product{{ '' if total == 1 else 's' }} found</p>{% endif %}
+      <div class="grid grid-listing">{% for p in items %}{{ product_card(p, lab_sourced) }}{% endfor %}</div>
+      {% if pages > 1 %}
+      <nav class="pagination" aria-label="Pagination">
+        {% if page > 1 %}<a href="{{ page_url(page - 1) }}" rel="prev">Previous</a>{% endif %}
+        {% for n in range(1, pages + 1) %}
+          {% if n == page %}<span class="current" aria-current="page">{{ n }}</span>
+          {% else %}<a href="{{ page_url(n) }}">{{ n }}</a>{% endif %}
+        {% endfor %}
+        {% if page < pages %}<a href="{{ page_url(page + 1) }}" rel="next">Next</a>{% endif %}
+      </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <h2>No products found</h2>
+        <p>{% if unknown_category %}That category does not exist. Pick one from the list.
+           {% elif filters_active %}Nothing matches these filters. Try widening the price range.
+           {% else %}Check the spelling, try a shorter search, or browse a category.{% endif %}</p>
+        <a class="btn btn-primary" href="{{ clear_url if filters_active else url_for('shop.products') }}">{{ 'Clear filters' if filters_active else 'Browse all products' }}</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

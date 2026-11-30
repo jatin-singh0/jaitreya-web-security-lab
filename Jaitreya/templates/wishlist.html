@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My Wishlist – Jaitreya{% endblock %}
+{% block content %}
+<div class="wrap page narrow">
+  <h1>My wishlist</h1>
+  {% if items %}
+  <ul class="cart-lines">
+    {% for p in items %}
+    <li>
+      <img src="{{ product_thumb(p.id, p.category_slug) }}" alt="">
+      <span class="cl-name">{{ p.name }}<small>{{ p.price|discount(p.discount_percent)|inr }}</small></span>
+      <div class="row-actions">
+        <form method="post" action="{{ url_for('cart.wishlist_move') }}">
+          <input type="hidden" name="product_id" value="{{ p.id }}">
+          <button type="submit" class="btn btn-primary btn-sm" {% if p.stock == 0 %}disabled{% endif %}>Move to cart</button>
+        </form>
+        <form method="post" action="{{ url_for('cart.wishlist_remove') }}">
+          <input type="hidden" name="product_id" value="{{ p.id }}">
+          <button type="submit" class="btn-text">Remove</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="empty"><h2>Your wishlist is empty</h2><p>Save items you like for later.</p>
+    <a class="btn btn-primary" href="{{ url_for('shop.products') }}">Browse products</a></div>
+  {% endif %}
+</div>
+{% endblock %}
